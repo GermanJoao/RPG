@@ -210,9 +210,33 @@ function drawEnvironment() {
   const w = br.x - tl.x;
   const h = br.y - tl.y;
 
-  if (scene.background) {
-    const img = tokenImage({ image: scene.background });
-    if (img) { ctx.drawImage(img, tl.x, tl.y, w, h); return; }
+  const DEFAULT_BG = {
+    agencia: "https://www.dungeonfog.com/hub/api/v1/image/map/c0096f56217ac32c2e07665fef2d2b03/mpqmp5qg",
+    tumba: "https://i.pinimg.com/originals/91/c3/71/91c371e638f9d456601a03761830a811.jpg",
+  };
+  const bgSource = scene.background || (scene.env === "agencia" ? DEFAULT_BG.agencia : DEFAULT_BG.tumba);
+  if (bgSource) {
+    const img = tokenImage({ image: bgSource });
+    if (img) {
+      ctx.drawImage(img, tl.x, tl.y, w, h);
+      if (scene.env !== "agencia") {
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        const label = scene.env === "tumba-entrada" ? "Entrada da tumba"
+          : scene.env === "tumba-final" ? "Sala final — o item da agência"
+          : (scene.room ? scene.room.name : "Sala da tumba");
+        ctx.font = "700 15px system-ui, sans-serif";
+        const tw = ctx.measureText(label).width + 24;
+        ctx.fillRect(tl.x + w / 2 - tw / 2, tl.y + 10, tw, 30);
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.fillText(label, tl.x + w / 2, tl.y + 31);
+        if (scene.env === "tumba-final") {
+          ctx.font = "40px system-ui, sans-serif";
+          ctx.fillText("👑", tl.x + w / 2, tl.y + h * 0.52);
+        }
+      }
+      return;
+    }
   }
 
   if (scene.env === "agencia") {

@@ -29,3 +29,12 @@ Base em HTML, CSS e JavaScript puro, sem framework e sem build.
 
 O sistema do RPG e o que a mesa vai ter ainda vão ser explicados pelo
 Germano. Esta base é só o esqueleto para construir em cima.
+
+## Imagens de fundo padrão
+
+- Agência: mapa top-down de escritório com cubículos e sala de café,
+  via DungeonFog Hub.
+- Tumba: mapa top-down de cripta de pedra com sarcófagos.
+
+São imagens de referência carregadas por URL; o mestre pode trocar o fundo
+de qualquer cena subindo a própria imagem, que fica salva no navegador.
