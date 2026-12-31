@@ -14,7 +14,9 @@ Base em HTML, CSS e JavaScript puro, sem framework e sem build.
 - Cenas separadas, cada uma com seus tokens e notas do mestre
 - Painel do token selecionado
 - Notas do mestre por cena
-- Dado rápido (d6, d20, d100)
+- Dados: d4, d6, d8, d10, d12, d20 e d100, com quantidade e modificador, mais rolagem d6 do personagem selecionado contra o número dele
+- Ambientes: agência (cubículos de vidro e cafezinho), entrada da tumba e sala final fixas, e sorteio das salas do meio da tumba com armadilha e tesouro de cada sala
+- Imagem de fundo própria por cena, enviada pelo mestre
 - Persistência automática no `localStorage` do navegador: cenas, personagens, PNGs, notas, câmera e grade sobrevivem a fechar a aba ou o navegador
 
 ## Arquivos

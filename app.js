@@ -50,8 +50,38 @@ function tokenImage(token) {
   return img.complete && img.naturalWidth ? img : null;
 }
 
-function makeScene(name) {
-  return { id: nextId(), name, tokens: [], notes: "" };
+function makeScene(name, env = "agencia") {
+  return { id: nextId(), name, env, room: null, background: "", tokens: [], notes: "" };
+}
+
+/* Salas sorteáveis do meio da tumba: entrada e sala final são fixas,
+   o caminho entre elas muda a cada sorteio. */
+const ROOM_POOL = [
+  { name: "Sala das estátuas de gás", theme: "estatuas", desc: "Quatro caixões com estátuas de homem-cobra ocas, amuletos de ouro e gás venenoso dentro.", trap: "Quebrar na mão = gás na cara e 1 porrada.", loot: "Amuletos de ouro e um anel de prata (unha bifurcada)." },
+  { name: "Porta de pedra", theme: "porta", desc: "Porta pesada com martelo de pedra pendurado por cordas podres.", trap: "Forçar a porta derruba o martelo em quem estiver na frente.", loot: "Passagem para o fundo da tumba." },
+  { name: "Tumba falsa", theme: "tumba-falsa", desc: "Sarcófago rico demais para ser verdade, esqueletos de guarda nas paredes.", trap: "Abrir o sarcófago acorda os esqueletos.", loot: "Tesouro falso e uma pista da sala verdadeira." },
+  { name: "Templo falso", theme: "templo", desc: "Altar com oferendas e uma passagem secreta atrás da estátua maior.", trap: "Pisar no degrau errado fecha a entrada por um tempo.", loot: "Passagem secreta que pula uma sala." },
+  { name: "Poço de água preta", theme: "poco", desc: "Água escura até o joelho, mãos de múmia tentando puxar quem atravessa.", trap: "Atravessar correndo chama todas as mãos de uma vez.", loot: "Algo brilhando no fundo do poço." },
+  { name: "Corredor das cobras de argila", theme: "cobras", desc: "Cobras de argila nas paredes que cospem agulhas envenenadas.", trap: "Agulha = 1 porrada se ninguém cobrir o rosto.", loot: "Veneno engarrafado nas cobras quebradas." },
+  { name: "Sala do eco", theme: "eco", desc: "Qualquer barulho volta dez vezes maior e acorda o que dorme no fundo.", trap: "Falar alto aqui atrai o guardião mais cedo.", loot: "Um sino antigo que silencia a sala." },
+  { name: "Arquivo dos sacerdotes", theme: "arquivo", desc: "Prateleiras de tabuletas com a história do Rei Serpente.", trap: "Ler a tabuleta errada em voz alta invoca um servo.", loot: "O nome verdadeiro do guardião." },
+];
+
+function drawRoomCard() {
+  const card = document.getElementById("room-card");
+  const scene = activeScene();
+  if (!scene || !scene.room) {
+    card.textContent = "Nenhuma sala sorteada ainda.";
+    return;
+  }
+  const r = scene.room;
+  card.innerHTML = "";
+  const title = document.createElement("strong");
+  title.textContent = r.name;
+  card.append(title, document.createTextNode(r.desc));
+  const extra = document.createElement("div");
+  extra.textContent = `Armadilha: ${r.trap} Tesouro: ${r.loot}`;
+  card.appendChild(extra);
 }
 
 const state = {
@@ -172,8 +202,73 @@ function drawToken(token) {
   ctx.fillText(label, pos.x, pos.y + radius + 12);
 }
 
+function drawEnvironment() {
+  const scene = activeScene();
+  if (!scene) return;
+  const tl = worldToScreen(-400, -300);
+  const br = worldToScreen(400, 300);
+  const w = br.x - tl.x;
+  const h = br.y - tl.y;
+
+  if (scene.background) {
+    const img = tokenImage({ image: scene.background });
+    if (img) { ctx.drawImage(img, tl.x, tl.y, w, h); return; }
+  }
+
+  if (scene.env === "agencia") {
+    ctx.fillStyle = "#20242e";
+    ctx.fillRect(tl.x, tl.y, w, h);
+    ctx.strokeStyle = "rgba(140,190,255,0.55)";
+    ctx.lineWidth = 2;
+    // cubículos de vidro
+    for (let i = 0; i < 4; i++) {
+      const x = tl.x + w * (0.06 + i * 0.17);
+      ctx.strokeRect(x, tl.y + h * 0.08, w * 0.14, h * 0.3);
+      ctx.fillStyle = "rgba(120,170,255,0.10)";
+      ctx.fillRect(x, tl.y + h * 0.08, w * 0.14, h * 0.3);
+    }
+    // sala de cafezinho
+    ctx.strokeRect(tl.x + w * 0.76, tl.y + h * 0.08, w * 0.18, h * 0.34);
+    ctx.fillStyle = "#9aa5b8";
+    ctx.font = "13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("cafezinho", tl.x + w * 0.85, tl.y + h * 0.24);
+    ctx.fillText("cubículos de vidro", tl.x + w * 0.38, tl.y + h * 0.05);
+    // mesa de reunião aberta
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.strokeRect(tl.x + w * 0.3, tl.y + h * 0.58, w * 0.4, h * 0.2);
+    ctx.fillStyle = "#9aa5b8";
+    ctx.fillText("área aberta", tl.x + w * 0.5, tl.y + h * 0.69);
+  } else {
+    // tumba: pedra escura, paredes grossas, tochas
+    ctx.fillStyle = "#23201c";
+    ctx.fillRect(tl.x, tl.y, w, h);
+    ctx.strokeStyle = "#4a4238";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(tl.x + 5, tl.y + 5, w - 10, h - 10);
+    ctx.fillStyle = "#ffb84f";
+    for (const [fx, fy] of [[0.08, 0.1], [0.92, 0.1], [0.08, 0.9], [0.92, 0.9]]) {
+      ctx.beginPath();
+      ctx.arc(tl.x + w * fx, tl.y + h * fy, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#cbbfa8";
+    ctx.font = "700 15px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    const label = scene.env === "tumba-entrada" ? "Entrada da tumba"
+      : scene.env === "tumba-final" ? "Sala final — o item da agência"
+      : (scene.room ? scene.room.name : "Sala da tumba");
+    ctx.fillText(label, tl.x + w / 2, tl.y + h * 0.08);
+    if (scene.env === "tumba-final") {
+      ctx.font = "34px system-ui, sans-serif";
+      ctx.fillText("👑", tl.x + w / 2, tl.y + h * 0.5);
+    }
+  }
+}
+
 function draw() {
   ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  drawEnvironment();
   if (state.showGrid) drawGrid();
   const scene = activeScene();
   if (scene) scene.tokens.forEach(drawToken);
@@ -279,6 +374,7 @@ function renderInspector() {
 }
 
 function renderAll() {
+  drawRoomCard();
   renderScenes();
   renderTokens();
   renderInspector();
@@ -442,11 +538,74 @@ els.masterNotes.addEventListener("input", () => {
   if (scene) { scene.notes = els.masterNotes.value; save(); }
 });
 
+document.querySelectorAll("[data-env]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const scene = activeScene();
+    if (!scene) return;
+    scene.env = button.dataset.env;
+    scene.name = button.textContent.trim();
+    if (scene.env !== "tumba-sala") scene.room = null;
+    renderAll();
+    drawRoomCard();
+    save();
+  });
+});
+
+document.getElementById("btn-sortear-sala").addEventListener("click", () => {
+  const scene = activeScene();
+  if (!scene) return;
+  let room = ROOM_POOL[Math.floor(Math.random() * ROOM_POOL.length)];
+  if (scene.room && ROOM_POOL.length > 1) {
+    while (room.name === scene.room.name) {
+      room = ROOM_POOL[Math.floor(Math.random() * ROOM_POOL.length)];
+    }
+  }
+  scene.env = "tumba-sala";
+  scene.room = room;
+  scene.name = room.name;
+  renderAll();
+  drawRoomCard();
+  save();
+});
+
+document.getElementById("scene-bg").addEventListener("change", async (event) => {
+  const scene = activeScene();
+  const file = event.target.files[0];
+  if (!scene || !file) return;
+  scene.background = await readFileAsDataURL(file);
+  draw();
+  save();
+});
+
 document.querySelectorAll("[data-die]").forEach((button) => {
   button.addEventListener("click", () => {
     const sides = Number(button.dataset.die);
-    els.diceResult.textContent = String(1 + Math.floor(Math.random() * sides));
+    const qty = Math.min(20, Math.max(1, Number(document.getElementById("dice-qty").value) || 1));
+    const mod = Number(document.getElementById("dice-mod").value) || 0;
+    const rolls = Array.from({ length: qty }, () => 1 + Math.floor(Math.random() * sides));
+    const total = rolls.reduce((a, b) => a + b, 0) + mod;
+    els.diceResult.textContent = String(total);
+    document.getElementById("dice-detail").textContent =
+      `${qty}d${sides}${mod ? (mod > 0 ? `+${mod}` : mod) : ""}: [${rolls.join(", ")}]`;
   });
+});
+
+document.getElementById("btn-roll-character").addEventListener("click", () => {
+  const token = selectedToken();
+  const verdict = document.getElementById("roll-verdict");
+  if (!token) {
+    verdict.textContent = "Seleciona um personagem primeiro.";
+    return;
+  }
+  const roll = 1 + Math.floor(Math.random() * 6);
+  const number = token.number ?? 3;
+  els.diceResult.textContent = String(roll);
+  document.getElementById("dice-detail").textContent = `${token.name} rolou d6 contra o número ${number}.`;
+  verdict.textContent = roll < number
+    ? "Abaixo do número: conseguiu pensando, mentindo ou convencendo."
+    : roll > number
+      ? "Acima do número: conseguiu na força, correndo ou fazendo bagunça."
+      : "Igual ao número: conseguiu de um jeito incrível, o jogador narra.";
 });
 
 /* ---------- salvar / carregar (localStorage) ---------- */

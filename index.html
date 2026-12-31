@@ -25,6 +25,18 @@
   <main class="layout">
     <aside class="panel panel-left">
       <section>
+        <h2>Ambientes</h2>
+        <div class="env-buttons">
+          <button type="button" data-env="agencia">Agência</button>
+          <button type="button" data-env="tumba-entrada">Entrada da tumba</button>
+          <button type="button" id="btn-sortear-sala">🎲 Sortear sala</button>
+          <button type="button" data-env="tumba-final">Sala final</button>
+        </div>
+        <div id="room-card" class="room-card">Nenhuma sala sorteada ainda.</div>
+        <label class="bg-upload">Imagem de fundo da cena <input id="scene-bg" type="file" accept="image/*"></label>
+      </section>
+
+      <section>
         <h2>Cenas</h2>
         <ul id="scene-list" class="scene-list"></ul>
         <button id="btn-add-scene" type="button" class="wide">Nova cena</button>
@@ -64,11 +76,22 @@
       <section>
         <h2>Dado rápido</h2>
         <div class="dice-row">
+          <button type="button" data-die="4">d4</button>
           <button type="button" data-die="6">d6</button>
+          <button type="button" data-die="8">d8</button>
+          <button type="button" data-die="10">d10</button>
+          <button type="button" data-die="12">d12</button>
           <button type="button" data-die="20">d20</button>
           <button type="button" data-die="100">d100</button>
         </div>
+        <div class="dice-controls">
+          <label>Qtd. <input id="dice-qty" type="number" min="1" max="20" value="1"></label>
+          <label>Mod. <input id="dice-mod" type="number" value="0"></label>
+        </div>
         <p id="dice-result" class="dice-result">—</p>
+        <p id="dice-detail" class="dice-detail"></p>
+        <button type="button" id="btn-roll-character" class="wide">Rolar d6 do personagem selecionado</button>
+        <p id="roll-verdict" class="roll-verdict"></p>
       </section>
     </aside>
   </main>

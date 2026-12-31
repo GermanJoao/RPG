@@ -147,3 +147,14 @@ textarea { resize: vertical; line-height: 1.45; }
 .character-form .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
 .character-form input { width:100%; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--text); padding:8px 10px; font:inherit; font-size:13px; }
 .token-list li small { color:var(--muted); margin-left:auto; white-space:nowrap; }
+
+.env-buttons { display:grid; gap:6px; }
+.room-card { margin-top:10px; padding:10px; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); font-size:13px; line-height:1.5; }
+.room-card strong { display:block; margin-bottom:4px; }
+.bg-upload { display:grid; gap:5px; margin-top:10px; color:var(--muted); font-size:12px; }
+.bg-upload input { width:100%; font-size:12px; }
+.dice-row { flex-wrap:wrap; }
+.dice-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.dice-controls label { display:grid; gap:5px; color:var(--muted); font-size:12px; }
+.dice-controls input { width:100%; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--text); padding:7px 9px; font:inherit; }
+.dice-detail, .roll-verdict { color:var(--muted); font-size:13px; line-height:1.45; }
