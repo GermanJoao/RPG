@@ -1,0 +1,428 @@
+"use strict";
+
+/*
+  Mesa do Mestre — base
+  Software de mesa digital só para o mestre se situar na visão das coisas.
+  Sem framework: HTML + CSS + JavaScript puro, canvas 2D.
+
+  Estado:
+    scenes[]  -> { id, name, tokens[], notes }
+    token     -> { id, name, x, y, size, color, hp, maxHp, note }
+  Coordenadas dos tokens são do "mundo"; a câmera (pan/zoom) converte
+  mundo <-> tela. Salvar/carregar usa localStorage por enquanto.
+*/
+
+const STORAGE_KEY = "mesa-do-mestre-v1";
+const GRID = 50; // tamanho da célula da grade, em unidades do mundo
+
+const canvas = document.getElementById("stage");
+const ctx = canvas.getContext("2d");
+
+const els = {
+  sceneName: document.getElementById("scene-name"),
+  sceneList: document.getElementById("scene-list"),
+  tokenList: document.getElementById("token-list"),
+  inspector: document.getElementById("inspector"),
+  masterNotes: document.getElementById("master-notes"),
+  diceResult: document.getElementById("dice-result"),
+  btnGrid: document.getElementById("btn-grid"),
+};
+
+let uid = 1;
+const nextId = () => uid++;
+
+function makeToken(name, x, y, color) {
+  return { id: nextId(), name, x, y, size: 22, color, hp: "", maxHp: "", note: "" };
+}
+
+function makeScene(name) {
+  return { id: nextId(), name, tokens: [], notes: "" };
+}
+
+const state = {
+  scenes: [],
+  activeSceneId: null,
+  selectedTokenId: null,
+  showGrid: true,
+  camera: { x: 0, y: 0, zoom: 1 },
+};
+
+function activeScene() {
+  return state.scenes.find((s) => s.id === state.activeSceneId) || null;
+}
+
+function selectedToken() {
+  const scene = activeScene();
+  if (!scene) return null;
+  return scene.tokens.find((t) => t.id === state.selectedTokenId) || null;
+}
+
+/* ---------- câmera ---------- */
+
+function worldToScreen(x, y) {
+  const { x: cx, y: cy, zoom } = state.camera;
+  return { x: (x - cx) * zoom + canvas.clientWidth / 2, y: (y - cy) * zoom + canvas.clientHeight / 2 };
+}
+
+function screenToWorld(x, y) {
+  const { x: cx, y: cy, zoom } = state.camera;
+  return { x: (x - canvas.clientWidth / 2) / zoom + cx, y: (y - canvas.clientHeight / 2) / zoom + cy };
+}
+
+function resetView() {
+  state.camera = { x: 0, y: 0, zoom: 1 };
+  draw();
+}
+
+/* ---------- desenho ---------- */
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = canvas.clientWidth * dpr;
+  canvas.height = canvas.clientHeight * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function drawGrid() {
+  const topLeft = screenToWorld(0, 0);
+  const bottomRight = screenToWorld(canvas.clientWidth, canvas.clientHeight);
+  const startX = Math.floor(topLeft.x / GRID) * GRID;
+  const startY = Math.floor(topLeft.y / GRID) * GRID;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.07)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = startX; x <= bottomRight.x; x += GRID) {
+    const a = worldToScreen(x, topLeft.y);
+    const b = worldToScreen(x, bottomRight.y);
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+  }
+  for (let y = startY; y <= bottomRight.y; y += GRID) {
+    const a = worldToScreen(topLeft.x, y);
+    const b = worldToScreen(bottomRight.x, y);
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+  }
+  ctx.stroke();
+
+  // eixos centrais
+  const origin = worldToScreen(0, 0);
+  ctx.strokeStyle = "rgba(79,140,255,0.35)";
+  ctx.beginPath();
+  ctx.moveTo(origin.x, 0);
+  ctx.lineTo(origin.x, canvas.clientHeight);
+  ctx.moveTo(0, origin.y);
+  ctx.lineTo(canvas.clientWidth, origin.y);
+  ctx.stroke();
+}
+
+function drawToken(token) {
+  const pos = worldToScreen(token.x, token.y);
+  const radius = token.size * state.camera.zoom;
+  const selected = token.id === state.selectedTokenId;
+
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = token.color;
+  ctx.fill();
+  ctx.lineWidth = selected ? 3 : 2;
+  ctx.strokeStyle = selected ? "#ffb84f" : "rgba(255,255,255,0.85)";
+  ctx.stroke();
+
+  // inicial no centro
+  ctx.fillStyle = "#fff";
+  ctx.font = `700 ${Math.max(11, radius * 0.8)}px system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText((token.name || "?").trim().charAt(0).toUpperCase() || "?", pos.x, pos.y + 1);
+
+  // nome embaixo
+  ctx.font = "12px system-ui, sans-serif";
+  ctx.fillStyle = "#eef1f7";
+  const label = token.hp !== "" && token.maxHp !== "" ? `${token.name} (${token.hp}/${token.maxHp})` : token.name;
+  ctx.fillText(label, pos.x, pos.y + radius + 12);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  if (state.showGrid) drawGrid();
+  const scene = activeScene();
+  if (scene) scene.tokens.forEach(drawToken);
+}
+
+/* ---------- painéis ---------- */
+
+function renderScenes() {
+  els.sceneList.innerHTML = "";
+  for (const scene of state.scenes) {
+    const li = document.createElement("li");
+    li.textContent = scene.name;
+    if (scene.id === state.activeSceneId) li.classList.add("active");
+    li.addEventListener("click", () => selectScene(scene.id));
+    els.sceneList.appendChild(li);
+  }
+  const scene = activeScene();
+  els.sceneName.textContent = scene ? scene.name : "Cena sem nome";
+  els.masterNotes.value = scene ? scene.notes : "";
+}
+
+function renderTokens() {
+  els.tokenList.innerHTML = "";
+  const scene = activeScene();
+  if (!scene) return;
+  for (const token of scene.tokens) {
+    const li = document.createElement("li");
+    if (token.id === state.selectedTokenId) li.classList.add("active");
+    const dot = document.createElement("span");
+    dot.className = "token-dot";
+    dot.style.background = token.color;
+    li.append(dot, document.createTextNode(token.name));
+    li.addEventListener("click", () => selectToken(token.id));
+    els.tokenList.appendChild(li);
+  }
+}
+
+function renderInspector() {
+  const token = selectedToken();
+  if (!token) {
+    els.inspector.className = "inspector empty";
+    els.inspector.textContent = "Nada selecionado.";
+    return;
+  }
+
+  els.inspector.className = "inspector";
+  els.inspector.innerHTML = `
+    <label>Nome <input type="text" id="ins-name" value=""></label>
+    <div class="row">
+      <label>Cor <input type="color" id="ins-color" value="#4f8cff"></label>
+      <label>Tamanho <input type="number" id="ins-size" min="10" max="80" step="1"></label>
+    </div>
+    <div class="row">
+      <label>HP <input type="number" id="ins-hp"></label>
+      <label>HP máx. <input type="number" id="ins-maxhp"></label>
+    </div>
+    <label>Nota secreta <input type="text" id="ins-note" placeholder="Só o mestre sabe..."></label>
+    <button type="button" class="danger" id="ins-delete">Apagar token</button>
+  `;
+
+  const byId = (id) => document.getElementById(id);
+  byId("ins-name").value = token.name;
+  byId("ins-color").value = token.color;
+  byId("ins-size").value = token.size;
+  byId("ins-hp").value = token.hp;
+  byId("ins-maxhp").value = token.maxHp;
+  byId("ins-note").value = token.note;
+
+  const bind = (id, key, parse = (v) => v) => {
+    byId(id).addEventListener("input", (event) => {
+      token[key] = parse(event.target.value);
+      renderTokens();
+      draw();
+    });
+  };
+  bind("ins-name", "name");
+  bind("ins-color", "color");
+  bind("ins-size", "size", (v) => Math.max(10, Number(v) || 22));
+  bind("ins-hp", "hp");
+  bind("ins-maxhp", "maxHp");
+  bind("ins-note", "note");
+
+  byId("ins-delete").addEventListener("click", () => {
+    const scene = activeScene();
+    scene.tokens = scene.tokens.filter((t) => t.id !== token.id);
+    state.selectedTokenId = null;
+    renderTokens();
+    renderInspector();
+    draw();
+  });
+}
+
+function renderAll() {
+  renderScenes();
+  renderTokens();
+  renderInspector();
+  draw();
+}
+
+/* ---------- seleção e criação ---------- */
+
+const PALETTE = ["#4f8cff", "#ff6b6b", "#51cf66", "#ffb84f", "#b197fc", "#4dd0e1", "#f783ac"];
+
+function addTokenAt(x, y) {
+  const scene = activeScene();
+  if (!scene) return;
+  const n = scene.tokens.length + 1;
+  const token = makeToken(`Token ${n}`, x, y, PALETTE[(n - 1) % PALETTE.length]);
+  scene.tokens.push(token);
+  selectToken(token.id);
+}
+
+function selectToken(id) {
+  state.selectedTokenId = id;
+  renderTokens();
+  renderInspector();
+  draw();
+}
+
+function selectScene(id) {
+  state.activeSceneId = id;
+  state.selectedTokenId = null;
+  renderAll();
+}
+
+function addScene() {
+  const scene = makeScene(`Cena ${state.scenes.length + 1}`);
+  state.scenes.push(scene);
+  selectScene(scene.id);
+}
+
+/* ---------- interação no canvas ---------- */
+
+let drag = null; // { mode: "pan" | "token", token?, startX, startY, camX, camY, tokenX, tokenY }
+
+function pointerPos(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+function tokenAt(screenX, screenY) {
+  const scene = activeScene();
+  if (!scene) return null;
+  const world = screenToWorld(screenX, screenY);
+  // de trás pra frente: o último desenhado fica por cima
+  for (let i = scene.tokens.length - 1; i >= 0; i--) {
+    const t = scene.tokens[i];
+    if (Math.hypot(world.x - t.x, world.y - t.y) <= t.size) return t;
+  }
+  return null;
+}
+
+canvas.addEventListener("pointerdown", (event) => {
+  const pos = pointerPos(event);
+  const token = tokenAt(pos.x, pos.y);
+  canvas.setPointerCapture(event.pointerId);
+  if (token) {
+    selectToken(token.id);
+    drag = { mode: "token", token, startX: pos.x, startY: pos.y, tokenX: token.x, tokenY: token.y };
+  } else {
+    selectToken(null);
+    drag = { mode: "pan", startX: pos.x, startY: pos.y, camX: state.camera.x, camY: state.camera.y };
+  }
+});
+
+canvas.addEventListener("pointermove", (event) => {
+  if (!drag) return;
+  const pos = pointerPos(event);
+  const dx = (pos.x - drag.startX) / state.camera.zoom;
+  const dy = (pos.y - drag.startY) / state.camera.zoom;
+  if (drag.mode === "pan") {
+    state.camera.x = drag.camX - dx;
+    state.camera.y = drag.camY - dy;
+  } else {
+    drag.token.x = drag.tokenX + dx;
+    drag.token.y = drag.tokenY + dy;
+  }
+  draw();
+});
+
+canvas.addEventListener("pointerup", () => { drag = null; });
+canvas.addEventListener("pointercancel", () => { drag = null; });
+
+canvas.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  const pos = pointerPos(event);
+  const before = screenToWorld(pos.x, pos.y);
+  const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
+  state.camera.zoom = Math.min(3, Math.max(0.25, state.camera.zoom * factor));
+  const after = screenToWorld(pos.x, pos.y);
+  state.camera.x += before.x - after.x;
+  state.camera.y += before.y - after.y;
+  draw();
+}, { passive: false });
+
+canvas.addEventListener("dblclick", (event) => {
+  const pos = pointerPos(event);
+  const world = screenToWorld(pos.x, pos.y);
+  addTokenAt(world.x, world.y);
+});
+
+/* ---------- barra de ferramentas e painéis ---------- */
+
+document.getElementById("btn-add-token").addEventListener("click", () => {
+  addTokenAt(state.camera.x, state.camera.y);
+});
+
+document.getElementById("btn-add-note").addEventListener("click", () => {
+  els.masterNotes.focus();
+});
+
+els.btnGrid.addEventListener("click", () => {
+  state.showGrid = !state.showGrid;
+  els.btnGrid.setAttribute("aria-pressed", String(state.showGrid));
+  draw();
+});
+
+document.getElementById("btn-reset-view").addEventListener("click", resetView);
+document.getElementById("btn-add-scene").addEventListener("click", addScene);
+
+els.masterNotes.addEventListener("input", () => {
+  const scene = activeScene();
+  if (scene) scene.notes = els.masterNotes.value;
+});
+
+document.querySelectorAll("[data-die]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const sides = Number(button.dataset.die);
+    els.diceResult.textContent = String(1 + Math.floor(Math.random() * sides));
+  });
+});
+
+/* ---------- salvar / carregar (localStorage) ---------- */
+
+function save() {
+  const data = { scenes: state.scenes, activeSceneId: state.activeSceneId, uid };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function load() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return false;
+  try {
+    const data = JSON.parse(raw);
+    if (!Array.isArray(data.scenes) || data.scenes.length === 0) return false;
+    state.scenes = data.scenes;
+    state.activeSceneId = data.activeSceneId;
+    uid = data.uid || 1000;
+    state.selectedTokenId = null;
+    renderAll();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+document.getElementById("btn-save").addEventListener("click", save);
+document.getElementById("btn-load").addEventListener("click", load);
+
+/* ---------- início ---------- */
+
+function seed() {
+  const scene = makeScene("Agência do Mickey");
+  scene.tokens.push(
+    makeToken("Mickey", -120, -60, "#4f8cff"),
+    makeToken("Wolverine", 0, -60, "#ffb84f"),
+    makeToken("Bolsonaro", 120, -60, "#51cf66"),
+  );
+  scene.notes = "NPCs do mestre: Mickey (chefe), Wolverine (guarda-costas), Bolsonaro (pico de graça).";
+  state.scenes = [scene];
+  state.activeSceneId = scene.id;
+}
+
+if (!load()) {
+  seed();
+  renderAll();
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
