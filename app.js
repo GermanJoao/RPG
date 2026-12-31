@@ -57,14 +57,22 @@ function makeScene(name, env = "agencia") {
 /* Salas sorteáveis do meio da tumba: entrada e sala final são fixas,
    o caminho entre elas muda a cada sorteio. */
 const ROOM_POOL = [
-  { name: "Sala das estátuas de gás", theme: "estatuas", desc: "Quatro caixões com estátuas de homem-cobra ocas, amuletos de ouro e gás venenoso dentro.", trap: "Quebrar na mão = gás na cara e 1 porrada.", loot: "Amuletos de ouro e um anel de prata (unha bifurcada)." },
-  { name: "Porta de pedra", theme: "porta", desc: "Porta pesada com martelo de pedra pendurado por cordas podres.", trap: "Forçar a porta derruba o martelo em quem estiver na frente.", loot: "Passagem para o fundo da tumba." },
-  { name: "Tumba falsa", theme: "tumba-falsa", desc: "Sarcófago rico demais para ser verdade, esqueletos de guarda nas paredes.", trap: "Abrir o sarcófago acorda os esqueletos.", loot: "Tesouro falso e uma pista da sala verdadeira." },
-  { name: "Templo falso", theme: "templo", desc: "Altar com oferendas e uma passagem secreta atrás da estátua maior.", trap: "Pisar no degrau errado fecha a entrada por um tempo.", loot: "Passagem secreta que pula uma sala." },
-  { name: "Poço de água preta", theme: "poco", desc: "Água escura até o joelho, mãos de múmia tentando puxar quem atravessa.", trap: "Atravessar correndo chama todas as mãos de uma vez.", loot: "Algo brilhando no fundo do poço." },
-  { name: "Corredor das cobras de argila", theme: "cobras", desc: "Cobras de argila nas paredes que cospem agulhas envenenadas.", trap: "Agulha = 1 porrada se ninguém cobrir o rosto.", loot: "Veneno engarrafado nas cobras quebradas." },
-  { name: "Sala do eco", theme: "eco", desc: "Qualquer barulho volta dez vezes maior e acorda o que dorme no fundo.", trap: "Falar alto aqui atrai o guardião mais cedo.", loot: "Um sino antigo que silencia a sala." },
-  { name: "Arquivo dos sacerdotes", theme: "arquivo", desc: "Prateleiras de tabuletas com a história do Rei Serpente.", trap: "Ler a tabuleta errada em voz alta invoca um servo.", loot: "O nome verdadeiro do guardião." },
+  { name: "Túmulos dos Guardas", theme: "estatuas", desc: "Caixões de madeira com estátuas ocas de homem-cobra guerreiro.", trap: "Quebrar na mão solta gás venenoso: 1 porrada.", loot: "Amuleto de ouro e esqueleto de cobra dentro de cada estátua." },
+  { name: "Túmulo do Erudito", theme: "arquivo", desc: "Estátua oca de homem-cobra erudito magro, pergaminhos virados pó.", trap: "Mesmo gás venenoso das outras estátuas.", loot: "Amuleto de ouro." },
+  { name: "Túmulo do Feiticeiro", theme: "feiticeiro", desc: "Estátua de feiticeiro homem-cobra usando um anel de prata.", trap: "Arrancar o anel quebra a estátua e solta o gás.", loot: "Anel da unha bifurcada: vira adaga venenosa, mas cobra preço toda manhã." },
+  { name: "Porta Armadilha de Martelo", theme: "porta", desc: "Porta enorme trancada com barra de pedra que precisa de todo mundo levantando junto.", trap: "Martelo de pedra gigante desce do teto nas costas de quem levantou.", loot: "A armadilha pode ser reativada e usada contra monstro depois." },
+  { name: "Túmulo do Falso Rei", theme: "tumba-falsa", desc: "Três caixões pintados, o do meio maior e mais ornamentado.", trap: "Cada caixão tem um esqueleto de homem-cobra que acorda brigando.", loot: "Bilhete de pedra: o rei de verdade não dorme onde os ladrões procuram." },
+  { name: "Templo Falso", theme: "templo", desc: "Estátua gigante de deus homem-cobra, cruzamento de sapo com vela derretida.", trap: "Nenhuma direta: o perigo é ir embora sem olhar atrás da estátua.", loot: "Passagem secreta sob a estátua descendo para o nível de baixo." },
+  { name: "Saguão das Estátuas", theme: "saguao", desc: "Seis estátuas enormes de homem-cobra armado olhando para o grupo, uma desalinhada.", trap: "Daqui pra frente não tem luz natural: sem lanterna, rola no escuro.", loot: "A estátua desalinhada esconde a sala de guarda secreta." },
+  { name: "Sala de Guarda Secreta", theme: "guarda", desc: "Antiga sala dos assassinos do templo, mobília apodrecida.", trap: "Escura e vazia, o susto é o silêncio.", loot: "Duas armas de haste em gancho e um ídolo de prata." },
+  { name: "Átrio da Tumba", theme: "poco", desc: "Câmara octogonal com piscina de água preta e oleosa no centro, cheiro de alcaçuz.", trap: "Garras de múmia saltam da água e agarram o pescoço de quem chega perto.", loot: "No fundo: cabeça de múmia brava, corrente de ouro e anel do olho que sai da cara e enxerga." },
+  { name: "Túmulo de Xisor, o Verde", theme: "xisor", desc: "Caixão de pedra vazio e um disco de electrum embutido na parede da entrada.", trap: "Placa de pressão no chão dispara relâmpago pelo corredor, uma vez só.", loot: "O disco de electrum vale ouro." },
+  { name: "Túmulo de Sparamuntar", theme: "sparamuntar", desc: "Passagem desabada, dá pra ouvir um esqueleto homem-cobra batendo do outro lado.", trap: "Ele golpeia assim que enxerga cabeça de criatura viva.", loot: "Bugigangas funerárias valiosas, se o grupo insistir." },
+  { name: "Túmulo de Franbinzar", theme: "franbinzar", desc: "Caixão de pedra com os restos mumificados do último governante, mumificação deu errado.", trap: "Ele é uma gosma negra que ataca quem abrir e regenera se não for queimado.", loot: "Anéis presos no corpo gosmento, o resto é cópia de argila." },
+  { name: "Sala dos Sacerdotes", theme: "sacerdotes", desc: "Três camas, prateleiras podres e pergaminhos em língua esquecida.", trap: "Nenhuma: sala de respirar e fuçar.", loot: "Ídolo de prata e esmeralda e um pergaminho com nome verdadeiro escondido." },
+  { name: "Túmulo Inacabado", theme: "inacabado", desc: "Sala vazia com ferramentas de esculpir enferrujadas no chão.", trap: "Nenhuma: algumas salas estão vazias mesmo.", loot: "Esconderijo de emergência e lugar para guardar suprimento." },
+  { name: "Sala dos Guerreiros de Argila", theme: "guerreiros", desc: "Dezoito estátuas de argila em tamanho real em três fileiras, espadas enferrujadas.", trap: "Parece ameaça, mas são ocas e vazias.", loot: "Alçapão escondido sob a estátua do canto." },
+  { name: "Escadaria Armadilha", theme: "escadaria", desc: "Escada descendo para a escuridão com vento frio subindo, terceiro degrau solto.", trap: "Peso no degrau solto transforma a escada em rampa lisa com espinhos embaixo.", loot: "Descida para o fundo da tumba, para quem descer direito." },
 ];
 
 function drawRoomCard() {
@@ -412,6 +420,24 @@ function drawTomb(scene, tl, w, h) {
       ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 2;
       for (const r of [1.6, 2.6, 3.6]) {
         ctx.beginPath(); ctx.arc(cx, cy, u * r, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (["feiticeiro","saguao","guarda","xisor","sparamuntar","franbinzar","sacerdotes","inacabado","guerreiros","escadaria"].includes(theme)) {
+      const icons = { feiticeiro: "🧙", saguao: "🗿", guarda: "⚔️", xisor: "⚡", sparamuntar: "💀", franbinzar: "🫠", sacerdotes: "🛏️", inacabado: "⛏️", guerreiros: "♟️", escadaria: "🪜" };
+      if (theme === "guerreiros" || theme === "saguao") {
+        ctx.font = `${u * 1.1}px system-ui, sans-serif`;
+        for (const fx of [0.2, 0.35, 0.5, 0.65, 0.8]) {
+          ctx.fillText(icons[theme], tl.x + w * fx, tl.y + h * 0.38);
+          ctx.fillText(icons[theme], tl.x + w * fx, tl.y + h * 0.62);
+        }
+      } else if (theme === "escadaria") {
+        for (let i = 0; i < 7; i++) {
+          ctx.fillStyle = i % 2 ? "#4a4536" : "#57503f";
+          ctx.fillRect(cx - u * 1.5, tl.y + u + i * (h / 9), u * 3, h / 18);
+        }
+      } else {
+        sarcophagus(cx, cy, u * 2, u * 3.4);
+        ctx.font = `${u * 1.6}px system-ui, sans-serif`;
+        ctx.fillText(icons[theme], cx, cy + u * 0.55);
       }
     } else if (theme === "arquivo") {
       ctx.fillStyle = "#5a4632";
