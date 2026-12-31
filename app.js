@@ -173,7 +173,7 @@ function drawGrid() {
 
 function drawToken(token) {
   const pos = worldToScreen(token.x, token.y);
-  const radius = token.size * state.camera.zoom;
+  const radius = token.size * (state.tokenScale || 1) * state.camera.zoom;
   const selected = token.id === state.selectedTokenId;
 
   ctx.beginPath();
@@ -522,7 +522,7 @@ function renderInspector() {
     <label>Nome <input type="text" id="ins-name" value=""></label>
     <div class="row">
       <label>Cor <input type="color" id="ins-color" value="#4f8cff"></label>
-      <label>Tamanho <input type="number" id="ins-size" min="10" max="80" step="1"></label>
+      <label>Escala do personagem <input type="range" id="ins-size" min="10" max="80" step="1"> <span id="ins-size-value"></span></label>
     </div>
     <div class="row">
       <label>Número (2–5) <input type="number" id="ins-number" min="2" max="5" step="1"></label>
@@ -536,7 +536,7 @@ function renderInspector() {
   const byId = (id) => document.getElementById(id);
   byId("ins-name").value = token.name;
   byId("ins-color").value = token.color;
-  byId("ins-size").value = token.size;
+  byId("ins-size").value = token.size; byId("ins-size-value").textContent = Math.round(token.size / 22 * 100) + "%";
   byId("ins-number").value = token.number ?? 3;
   byId("ins-hits").value = token.hits || 0;
   byId("ins-note").value = token.note;
@@ -552,6 +552,7 @@ function renderInspector() {
   bind("ins-name", "name");
   bind("ins-color", "color");
   bind("ins-size", "size", (v) => Math.max(10, Number(v) || 22));
+  byId("ins-size").addEventListener("input", (e) => { byId("ins-size-value").textContent = Math.round(Number(e.target.value) / 22 * 100) + "%"; });
   bind("ins-number", "number", (v) => Math.min(5, Math.max(2, Number(v) || 3)));
   bind("ins-hits", "hits", (v) => Math.min(3, Math.max(0, Number(v) || 0)));
   byId("ins-image").addEventListener("change", async (event) => {
@@ -632,7 +633,7 @@ function tokenAt(screenX, screenY) {
   // de trás pra frente: o último desenhado fica por cima
   for (let i = scene.tokens.length - 1; i >= 0; i--) {
     const t = scene.tokens[i];
-    if (Math.hypot(world.x - t.x, world.y - t.y) <= t.size) return t;
+    if (Math.hypot(world.x - t.x, world.y - t.y) <= t.size * (state.tokenScale || 1)) return t;
   }
   return null;
 }
@@ -752,22 +753,6 @@ document.querySelectorAll("[data-env]").forEach((button) => {
   });
 });
 
-document.getElementById("btn-sortear-sala").addEventListener("click", () => {
-  const scene = activeScene();
-  if (!scene) return;
-  let room = ROOM_POOL[Math.floor(Math.random() * ROOM_POOL.length)];
-  if (scene.room && ROOM_POOL.length > 1) {
-    while (room.name === scene.room.name) {
-      room = ROOM_POOL[Math.floor(Math.random() * ROOM_POOL.length)];
-    }
-  }
-  scene.env = "tumba-sala";
-  scene.room = room;
-  scene.name = room.name;
-  renderAll();
-  drawRoomCard();
-  save();
-});
 
 document.getElementById("scene-bg").addEventListener("change", async (event) => {
   const scene = activeScene();
@@ -858,6 +843,16 @@ function seed() {
 if (!load()) {
   seed();
   renderAll();
+}
+const scaleInput = document.getElementById("token-scale");
+if (scaleInput) {
+  scaleInput.value = Math.round((state.tokenScale || 1) * 100);
+  document.getElementById("token-scale-value").textContent = scaleInput.value + "%";
+  scaleInput.addEventListener("input", () => {
+    state.tokenScale = Number(scaleInput.value) / 100;
+    document.getElementById("token-scale-value").textContent = scaleInput.value + "%";
+    save(); draw();
+  });
 }
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();

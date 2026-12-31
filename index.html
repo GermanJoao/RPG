@@ -28,11 +28,10 @@
         <h2>Ambientes</h2>
         <div class="env-buttons">
           <button type="button" data-env="agencia">Agência</button>
-          <button type="button" data-env="tumba-entrada">Entrada da tumba</button>
-          <button type="button" id="btn-sortear-sala">🎲 Sortear sala</button>
+          <button type="button" data-env="labirinto">Labirinto</button>
           <button type="button" data-env="tumba-final">Sala final</button>
         </div>
-        <div id="room-card" class="room-card">Nenhuma sala sorteada ainda.</div>
+        <div id="room-card" class="room-card">Agência → Labirinto → Sala final. Troque de ambiente quando a história andar.</div>
         <label class="bg-upload">Imagem de fundo da cena <input id="scene-bg" type="file" accept="image/*"></label>
       </section>
 
@@ -45,6 +44,10 @@
       <section>
         <h2>Personagens</h2>
         <ul id="token-list" class="token-list"></ul>
+        <label class="scale-control">Escala de todos os personagens
+          <input id="token-scale" type="range" min="40" max="250" step="5" value="100">
+          <span id="token-scale-value">100%</span>
+        </label>
         <form id="character-form" class="character-form">
           <label>Nome <input id="char-name" type="text" placeholder="Nome do personagem" required></label>
           <div class="row">
@@ -59,7 +62,7 @@
 
     <section class="stage-wrap">
       <canvas id="stage" aria-label="Mesa digital"></canvas>
-      <div class="stage-hint">Arrastar fundo: mover vista · Roda do mouse: zoom · Arrastar token: mover token · Duplo clique: novo token</div>
+      <div class="stage-hint">🖱️ Arrastar o fundo move a vista · Roda do mouse dá zoom · Arrastar um personagem move ele · Clique num personagem pra editar</div>
     </section>
 
     <aside class="panel panel-right">
