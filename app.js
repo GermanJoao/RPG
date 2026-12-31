@@ -7,7 +7,9 @@
 
   Estado:
     scenes[]  -> { id, name, tokens[], notes }
-    token     -> { id, name, x, y, size, color, hp, maxHp, note }
+    token     -> { id, name, x, y, size, color, number, hits, image, note }
+  number = número do personagem (2 a 5); hits = porradas (0 a 3);
+  image = PNG do token em data URL, enviado pelo mestre.
   Coordenadas dos tokens são do "mundo"; a câmera (pan/zoom) converte
   mundo <-> tela. Salvar/carregar usa localStorage por enquanto.
 */
@@ -31,8 +33,21 @@ const els = {
 let uid = 1;
 const nextId = () => uid++;
 
-function makeToken(name, x, y, color) {
-  return { id: nextId(), name, x, y, size: 22, color, hp: "", maxHp: "", note: "" };
+function makeToken(name, x, y, color, number = 3, hits = 0, image = "") {
+  return { id: nextId(), name, x, y, size: 22, color, number, hits, image, note: "" };
+}
+
+const imageCache = new Map();
+function tokenImage(token) {
+  if (!token.image) return null;
+  let img = imageCache.get(token.image);
+  if (!img) {
+    img = new Image();
+    img.onload = () => draw();
+    img.src = token.image;
+    imageCache.set(token.image, img);
+  }
+  return img.complete && img.naturalWidth ? img : null;
 }
 
 function makeScene(name) {
@@ -127,21 +142,33 @@ function drawToken(token) {
   ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
   ctx.fillStyle = token.color;
   ctx.fill();
+
+  const img = tokenImage(token);
+  if (img) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(img, pos.x - radius, pos.y - radius, radius * 2, radius * 2);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = "#fff";
+    ctx.font = `700 ${Math.max(11, radius * 0.8)}px system-ui, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText((token.name || "?").trim().charAt(0).toUpperCase() || "?", pos.x, pos.y + 1);
+  }
+
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
   ctx.lineWidth = selected ? 3 : 2;
   ctx.strokeStyle = selected ? "#ffb84f" : "rgba(255,255,255,0.85)";
   ctx.stroke();
 
-  // inicial no centro
-  ctx.fillStyle = "#fff";
-  ctx.font = `700 ${Math.max(11, radius * 0.8)}px system-ui, sans-serif`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText((token.name || "?").trim().charAt(0).toUpperCase() || "?", pos.x, pos.y + 1);
-
   // nome embaixo
   ctx.font = "12px system-ui, sans-serif";
   ctx.fillStyle = "#eef1f7";
-  const label = token.hp !== "" && token.maxHp !== "" ? `${token.name} (${token.hp}/${token.maxHp})` : token.name;
+  const label = `${token.name} · nº ${token.number ?? "?"} · ${"●".repeat(token.hits || 0)}${"○".repeat(Math.max(0, 3 - (token.hits || 0)))}`;
   ctx.fillText(label, pos.x, pos.y + radius + 12);
 }
 
@@ -178,7 +205,9 @@ function renderTokens() {
     const dot = document.createElement("span");
     dot.className = "token-dot";
     dot.style.background = token.color;
-    li.append(dot, document.createTextNode(token.name));
+    const info = document.createElement("small");
+    info.textContent = `nº ${token.number ?? "?"} · ${token.hits || 0}/3`;
+    li.append(dot, document.createTextNode(token.name), info);
     li.addEventListener("click", () => selectToken(token.id));
     els.tokenList.appendChild(li);
   }
@@ -200,19 +229,20 @@ function renderInspector() {
       <label>Tamanho <input type="number" id="ins-size" min="10" max="80" step="1"></label>
     </div>
     <div class="row">
-      <label>HP <input type="number" id="ins-hp"></label>
-      <label>HP máx. <input type="number" id="ins-maxhp"></label>
+      <label>Número (2–5) <input type="number" id="ins-number" min="2" max="5" step="1"></label>
+      <label>Porradas (0–3) <input type="number" id="ins-hits" min="0" max="3" step="1"></label>
     </div>
+    <label>Trocar token PNG <input type="file" id="ins-image" accept="image/png,image/*"></label>
     <label>Nota secreta <input type="text" id="ins-note" placeholder="Só o mestre sabe..."></label>
-    <button type="button" class="danger" id="ins-delete">Apagar token</button>
+    <button type="button" class="danger" id="ins-delete">Remover personagem</button>
   `;
 
   const byId = (id) => document.getElementById(id);
   byId("ins-name").value = token.name;
   byId("ins-color").value = token.color;
   byId("ins-size").value = token.size;
-  byId("ins-hp").value = token.hp;
-  byId("ins-maxhp").value = token.maxHp;
+  byId("ins-number").value = token.number ?? 3;
+  byId("ins-hits").value = token.hits || 0;
   byId("ins-note").value = token.note;
 
   const bind = (id, key, parse = (v) => v) => {
@@ -220,13 +250,21 @@ function renderInspector() {
       token[key] = parse(event.target.value);
       renderTokens();
       draw();
+      save();
     });
   };
   bind("ins-name", "name");
   bind("ins-color", "color");
   bind("ins-size", "size", (v) => Math.max(10, Number(v) || 22));
-  bind("ins-hp", "hp");
-  bind("ins-maxhp", "maxHp");
+  bind("ins-number", "number", (v) => Math.min(5, Math.max(2, Number(v) || 3)));
+  bind("ins-hits", "hits", (v) => Math.min(3, Math.max(0, Number(v) || 0)));
+  byId("ins-image").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    token.image = await readFileAsDataURL(file);
+    save();
+    draw();
+  });
   bind("ins-note", "note");
 
   byId("ins-delete").addEventListener("click", () => {
@@ -236,6 +274,7 @@ function renderInspector() {
     renderTokens();
     renderInspector();
     draw();
+    save();
   });
 }
 
@@ -257,6 +296,7 @@ function addTokenAt(x, y) {
   const token = makeToken(`Token ${n}`, x, y, PALETTE[(n - 1) % PALETTE.length]);
   scene.tokens.push(token);
   selectToken(token.id);
+  save();
 }
 
 function selectToken(id) {
@@ -276,6 +316,7 @@ function addScene() {
   const scene = makeScene(`Cena ${state.scenes.length + 1}`);
   state.scenes.push(scene);
   selectScene(scene.id);
+  save();
 }
 
 /* ---------- interação no canvas ---------- */
@@ -327,7 +368,7 @@ canvas.addEventListener("pointermove", (event) => {
   draw();
 });
 
-canvas.addEventListener("pointerup", () => { drag = null; });
+canvas.addEventListener("pointerup", () => { drag = null; save(); });
 canvas.addEventListener("pointercancel", () => { drag = null; });
 
 canvas.addEventListener("wheel", (event) => {
@@ -348,10 +389,39 @@ canvas.addEventListener("dblclick", (event) => {
   addTokenAt(world.x, world.y);
 });
 
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 /* ---------- barra de ferramentas e painéis ---------- */
 
-document.getElementById("btn-add-token").addEventListener("click", () => {
-  addTokenAt(state.camera.x, state.camera.y);
+document.getElementById("btn-add-character").addEventListener("click", () => {
+  document.getElementById("char-name").focus();
+});
+
+document.getElementById("character-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const scene = activeScene();
+  if (!scene) return;
+  const name = document.getElementById("char-name").value.trim();
+  if (!name) return;
+  const number = Math.min(5, Math.max(2, Number(document.getElementById("char-number").value) || 3));
+  const hits = Math.min(3, Math.max(0, Number(document.getElementById("char-hits").value) || 0));
+  const file = document.getElementById("char-image").files[0];
+  const image = file ? await readFileAsDataURL(file) : "";
+  const offset = (scene.tokens.length % 8) * 56 - 196;
+  const token = makeToken(name, state.camera.x + offset, state.camera.y, PALETTE[scene.tokens.length % PALETTE.length], number, hits, image);
+  scene.tokens.push(token);
+  event.target.reset();
+  document.getElementById("char-number").value = "3";
+  document.getElementById("char-hits").value = "0";
+  selectToken(token.id);
+  save();
 });
 
 document.getElementById("btn-add-note").addEventListener("click", () => {
@@ -369,7 +439,7 @@ document.getElementById("btn-add-scene").addEventListener("click", addScene);
 
 els.masterNotes.addEventListener("input", () => {
   const scene = activeScene();
-  if (scene) scene.notes = els.masterNotes.value;
+  if (scene) { scene.notes = els.masterNotes.value; save(); }
 });
 
 document.querySelectorAll("[data-die]").forEach((button) => {
@@ -382,7 +452,7 @@ document.querySelectorAll("[data-die]").forEach((button) => {
 /* ---------- salvar / carregar (localStorage) ---------- */
 
 function save() {
-  const data = { scenes: state.scenes, activeSceneId: state.activeSceneId, uid };
+  const data = { scenes: state.scenes, activeSceneId: state.activeSceneId, uid, camera: state.camera, showGrid: state.showGrid };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
@@ -395,6 +465,11 @@ function load() {
     state.scenes = data.scenes;
     state.activeSceneId = data.activeSceneId;
     uid = data.uid || 1000;
+    if (data.camera) state.camera = data.camera;
+    if (typeof data.showGrid === "boolean") {
+      state.showGrid = data.showGrid;
+      els.btnGrid.setAttribute("aria-pressed", String(state.showGrid));
+    }
     state.selectedTokenId = null;
     renderAll();
     return true;
@@ -411,9 +486,9 @@ document.getElementById("btn-load").addEventListener("click", load);
 function seed() {
   const scene = makeScene("Agência do Mickey");
   scene.tokens.push(
-    makeToken("Mickey", -120, -60, "#4f8cff"),
-    makeToken("Wolverine", 0, -60, "#ffb84f"),
-    makeToken("Bolsonaro", 120, -60, "#51cf66"),
+    makeToken("Mickey", -120, -60, "#4f8cff", 5, 0),
+    makeToken("Wolverine", 0, -60, "#ffb84f", 2, 0),
+    makeToken("Bolsonaro", 120, -60, "#51cf66", 3, 0),
   );
   scene.notes = "NPCs do mestre: Mickey (chefe), Wolverine (guarda-costas), Bolsonaro (pico de graça).";
   state.scenes = [scene];

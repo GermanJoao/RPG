@@ -141,3 +141,9 @@ textarea { resize: vertical; line-height: 1.45; }
   .panel-left { display: none; }
   .panel-right { border-left: 0; border-top: 1px solid var(--line); max-height: 42vh; }
 }
+
+.character-form { display:grid; gap:10px; margin-top:14px; font-size:13px; }
+.character-form label { display:grid; gap:5px; color:var(--muted); font-size:12px; }
+.character-form .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.character-form input { width:100%; border:1px solid var(--line); border-radius:8px; background:var(--panel-2); color:var(--text); padding:8px 10px; font:inherit; font-size:13px; }
+.token-list li small { color:var(--muted); margin-left:auto; white-space:nowrap; }

@@ -9,12 +9,13 @@ Base em HTML, CSS e JavaScript puro, sem framework e sem build.
 ## O que já tem nesta base
 
 - Canvas com grade, pan (arrastar o fundo) e zoom (roda do mouse)
-- Tokens arrastáveis, com nome, cor, tamanho, HP e nota secreta
+- Personagens (5 jogadores, 7 ou 8 personagens): adicionar/remover, número de 2 a 5, porradas de 0 a 3 e token PNG enviado pelo mestre
+- Tokens arrastáveis, com nome, cor, tamanho e nota secreta
 - Cenas separadas, cada uma com seus tokens e notas do mestre
 - Painel do token selecionado
 - Notas do mestre por cena
 - Dado rápido (d6, d20, d100)
-- Salvar/carregar no `localStorage` do navegador
+- Persistência automática no `localStorage` do navegador: cenas, personagens, PNGs, notas, câmera e grade sobrevivem a fechar a aba ou o navegador
 
 ## Arquivos
 

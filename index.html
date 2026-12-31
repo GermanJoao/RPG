@@ -13,7 +13,7 @@
       <span id="scene-name">Cena sem nome</span>
     </div>
     <div class="toolbar" role="toolbar" aria-label="Ferramentas da mesa">
-      <button id="btn-add-token" type="button">+ Token</button>
+      <button id="btn-add-character" type="button">+ Personagem</button>
       <button id="btn-add-note" type="button">+ Nota</button>
       <button id="btn-grid" type="button" aria-pressed="true">Grade</button>
       <button id="btn-reset-view" type="button">Centralizar</button>
@@ -31,8 +31,17 @@
       </section>
 
       <section>
-        <h2>Tokens</h2>
+        <h2>Personagens</h2>
         <ul id="token-list" class="token-list"></ul>
+        <form id="character-form" class="character-form">
+          <label>Nome <input id="char-name" type="text" placeholder="Nome do personagem" required></label>
+          <div class="row">
+            <label>Número (2–5) <input id="char-number" type="number" min="2" max="5" step="1" value="3" required></label>
+            <label>Porradas <input id="char-hits" type="number" min="0" max="3" step="1" value="0" required></label>
+          </div>
+          <label>Token PNG <input id="char-image" type="file" accept="image/png,image/*"></label>
+          <button type="submit" class="wide">Adicionar personagem</button>
+        </form>
       </section>
     </aside>
 
