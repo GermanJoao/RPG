@@ -220,12 +220,18 @@ function drawEnvironment() {
 
   const DEFAULT_BG = {
     agencia: "https://www.dungeonfog.com/hub/api/v1/image/map/c0096f56217ac32c2e07665fef2d2b03/mpqmp5qg",
-    tumba: "https://i.pinimg.com/originals/91/c3/71/91c371e638f9d456601a03761830a811.jpg",
+    labirinto: "https://seafootgames.com/wp-content/uploads/2022/04/Minotaurs-Maze-72dpi-VTT-FREE-768x1024.jpeg",
   };
-  const bgSource = scene.background || (scene.env === "agencia" ? DEFAULT_BG.agencia : "");
+  const bgSource = scene.background || (scene.env === "agencia" ? DEFAULT_BG.agencia : scene.env === "labirinto" ? DEFAULT_BG.labirinto : "");
   if (bgSource) {
     const img = tokenImage({ image: bgSource });
     if (img) {
+      if (scene.env === "labirinto" && !scene.background) {
+        const ih = h * 1.35;
+        const iw = ih * 0.75;
+        ctx.drawImage(img, tl.x + (w - iw) / 2, tl.y - (ih - h) / 2, iw, ih);
+        return;
+      }
       ctx.drawImage(img, tl.x, tl.y, w, h);
       if (scene.env !== "agencia") {
         ctx.fillStyle = "rgba(0,0,0,0.55)";
