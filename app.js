@@ -229,7 +229,23 @@ function drawEnvironment() {
       if (scene.env === "labirinto" && !scene.background) {
         const ih = h * 1.35;
         const iw = ih * 0.75;
-        ctx.drawImage(img, tl.x + (w - iw) / 2, tl.y - (ih - h) / 2, iw, ih);
+        const ix = tl.x + (w - iw) / 2;
+        const iy = tl.y - (ih - h) / 2;
+        ctx.drawImage(img, ix, iy, iw, ih);
+        // sala de começo (topo, cabeça de touro) e sala de fim (embaixo)
+        ctx.font = "700 14px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        for (const [label, fx, fy] of [["▶ COMEÇO", 0.5, 0.045], ["🏁 FIM", 0.5, 0.915]]) {
+          const lx = ix + iw * fx;
+          const ly = iy + ih * fy;
+          const tw = ctx.measureText(label).width + 22;
+          ctx.fillStyle = "rgba(20,14,4,0.82)";
+          ctx.fillRect(lx - tw / 2, ly - 14, tw, 28);
+          ctx.strokeStyle = "#e0a83c"; ctx.lineWidth = 1.5;
+          ctx.strokeRect(lx - tw / 2, ly - 14, tw, 28);
+          ctx.fillStyle = "#f5c95c";
+          ctx.fillText(label, lx, ly + 5);
+        }
         return;
       }
       ctx.drawImage(img, tl.x, tl.y, w, h);
