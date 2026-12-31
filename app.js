@@ -57,14 +57,14 @@ function makeScene(name, env = "agencia") {
 /* Salas sorteáveis do meio da tumba: entrada e sala final são fixas,
    o caminho entre elas muda a cada sorteio. */
 const ROOM_POOL = [
-  { name: "Sala das estátuas de gás", theme: "estatuas", desc: "Quatro caixões com estátuas de homem-cobra ocas, amuletos de ouro e gás venenoso dentro.", trap: "Quebrar na mão = gás na cara e 1 porrada.", loot: "Amuletos de ouro e um anel de prata (unha bifurcada)." },
-  { name: "Porta de pedra", theme: "porta", desc: "Porta pesada com martelo de pedra pendurado por cordas podres.", trap: "Forçar a porta derruba o martelo em quem estiver na frente.", loot: "Passagem para o fundo da tumba." },
-  { name: "Tumba falsa", theme: "tumba-falsa", desc: "Sarcófago rico demais para ser verdade, esqueletos de guarda nas paredes.", trap: "Abrir o sarcófago acorda os esqueletos.", loot: "Tesouro falso e uma pista da sala verdadeira." },
-  { name: "Templo falso", theme: "templo", desc: "Altar com oferendas e uma passagem secreta atrás da estátua maior.", trap: "Pisar no degrau errado fecha a entrada por um tempo.", loot: "Passagem secreta que pula uma sala." },
-  { name: "Poço de água preta", theme: "poco", desc: "Água escura até o joelho, mãos de múmia tentando puxar quem atravessa.", trap: "Atravessar correndo chama todas as mãos de uma vez.", loot: "Algo brilhando no fundo do poço." },
-  { name: "Corredor das cobras de argila", theme: "cobras", desc: "Cobras de argila nas paredes que cospem agulhas envenenadas.", trap: "Agulha = 1 porrada se ninguém cobrir o rosto.", loot: "Veneno engarrafado nas cobras quebradas." },
-  { name: "Sala do eco", theme: "eco", desc: "Qualquer barulho volta dez vezes maior e acorda o que dorme no fundo.", trap: "Falar alto aqui atrai o guardião mais cedo.", loot: "Um sino antigo que silencia a sala." },
-  { name: "Arquivo dos sacerdotes", theme: "arquivo", desc: "Prateleiras de tabuletas com a história do Rei Serpente.", trap: "Ler a tabuleta errada em voz alta invoca um servo.", loot: "O nome verdadeiro do guardião." },
+  { name: "Sala das estátuas de gás", theme: "estatuas", img: "https://i.pinimg.com/originals/2b/df/2e/2bdf2e306c302e8b1b7989d60dbcd56b.jpg", desc: "Quatro caixões com estátuas de homem-cobra ocas, amuletos de ouro e gás venenoso dentro.", trap: "Quebrar na mão = gás na cara e 1 porrada.", loot: "Amuletos de ouro e um anel de prata (unha bifurcada)." },
+  { name: "Porta de pedra", theme: "porta", img: "https://i.etsystatic.com/49663629/r/il/6d61ac/5967160937/il_fullxfull.5967160937_oudi.jpg", desc: "Porta pesada com martelo de pedra pendurado por cordas podres.", trap: "Forçar a porta derruba o martelo em quem estiver na frente.", loot: "Passagem para o fundo da tumba." },
+  { name: "Tumba falsa", theme: "tumba-falsa", img: "https://i.pinimg.com/originals/6a/d8/dc/6ad8dc97a9de75af5270c9dfd0466572.jpg", desc: "Sarcófago rico demais para ser verdade, esqueletos de guarda nas paredes.", trap: "Abrir o sarcófago acorda os esqueletos.", loot: "Tesouro falso e uma pista da sala verdadeira." },
+  { name: "Templo falso", theme: "templo", img: "https://i.pinimg.com/originals/cb/b2/49/cbb2495e53b5e1738e211eb145257f8a.jpg", desc: "Altar com oferendas e uma passagem secreta atrás da estátua maior.", trap: "Pisar no degrau errado fecha a entrada por um tempo.", loot: "Passagem secreta que pula uma sala." },
+  { name: "Poço de água preta", theme: "poco", img: "https://i.pinimg.com/originals/14/bf/13/14bf132891dae38dd1808e80a4c47e81.jpg", desc: "Água escura até o joelho, mãos de múmia tentando puxar quem atravessa.", trap: "Atravessar correndo chama todas as mãos de uma vez.", loot: "Algo brilhando no fundo do poço." },
+  { name: "Corredor das cobras de argila", theme: "cobras", img: "https://www.worldanvil.com/uploads/maps/6b44666767e25d345291ac469d4df520.jpg", desc: "Cobras de argila nas paredes que cospem agulhas envenenadas.", trap: "Agulha = 1 porrada se ninguém cobrir o rosto.", loot: "Veneno engarrafado nas cobras quebradas." },
+  { name: "Sala do eco", theme: "eco", img: "https://i.pinimg.com/originals/0f/98/f6/0f98f688236d2d3cbde0834fe19cc486.jpg", desc: "Qualquer barulho volta dez vezes maior e acorda o que dorme no fundo.", trap: "Falar alto aqui atrai o guardião mais cedo.", loot: "Um sino antigo que silencia a sala." },
+  { name: "Arquivo dos sacerdotes", theme: "arquivo", img: "https://storage.ghost.io/c/77/85/7785af74-5911-409f-8658-d5a52cd53042/content/images/2026/02/Crown-Archive-----Restricted-Stacks-grid.jpg", desc: "Prateleiras de tabuletas com a história do Rei Serpente.", trap: "Ler a tabuleta errada em voz alta invoca um servo.", loot: "O nome verdadeiro do guardião." },
 ];
 
 function drawRoomCard() {
@@ -214,7 +214,7 @@ function drawEnvironment() {
     agencia: "https://www.dungeonfog.com/hub/api/v1/image/map/c0096f56217ac32c2e07665fef2d2b03/mpqmp5qg",
     tumba: "https://i.pinimg.com/originals/91/c3/71/91c371e638f9d456601a03761830a811.jpg",
   };
-  const bgSource = scene.background || (scene.env === "agencia" ? DEFAULT_BG.agencia : DEFAULT_BG.tumba);
+  const bgSource = scene.background || (scene.room && scene.room.img) || (scene.env === "agencia" ? DEFAULT_BG.agencia : DEFAULT_BG.tumba);
   if (bgSource) {
     const img = tokenImage({ image: bgSource });
     if (img) {
