@@ -813,7 +813,7 @@ document.getElementById("btn-roll-character").addEventListener("click", () => {
 /* ---------- salvar / carregar (localStorage) ---------- */
 
 function save() {
-  const data = { scenes: state.scenes, activeSceneId: state.activeSceneId, uid, camera: state.camera, showGrid: state.showGrid };
+  const data = { scenes: state.scenes, activeSceneId: state.activeSceneId, uid, camera: state.camera, showGrid: state.showGrid, tokenScale: state.tokenScale || 1 };
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
 }
 
@@ -827,6 +827,7 @@ function load() {
     state.activeSceneId = data.activeSceneId;
     uid = data.uid || 1000;
     if (data.camera) state.camera = data.camera;
+    if (typeof data.tokenScale === "number") state.tokenScale = data.tokenScale;
     if (typeof data.showGrid === "boolean") {
       state.showGrid = data.showGrid;
       els.btnGrid.setAttribute("aria-pressed", String(state.showGrid));
