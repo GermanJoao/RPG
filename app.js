@@ -57,14 +57,14 @@ function makeScene(name, env = "agencia") {
 /* Salas sorteáveis do meio da tumba: entrada e sala final são fixas,
    o caminho entre elas muda a cada sorteio. */
 const ROOM_POOL = [
-  { name: "Sala das estátuas de gás", theme: "estatuas", img: "https://i.pinimg.com/originals/2b/df/2e/2bdf2e306c302e8b1b7989d60dbcd56b.jpg", desc: "Quatro caixões com estátuas de homem-cobra ocas, amuletos de ouro e gás venenoso dentro.", trap: "Quebrar na mão = gás na cara e 1 porrada.", loot: "Amuletos de ouro e um anel de prata (unha bifurcada)." },
-  { name: "Porta de pedra", theme: "porta", img: "https://i.etsystatic.com/49663629/r/il/6d61ac/5967160937/il_fullxfull.5967160937_oudi.jpg", desc: "Porta pesada com martelo de pedra pendurado por cordas podres.", trap: "Forçar a porta derruba o martelo em quem estiver na frente.", loot: "Passagem para o fundo da tumba." },
-  { name: "Tumba falsa", theme: "tumba-falsa", img: "https://i.pinimg.com/originals/6a/d8/dc/6ad8dc97a9de75af5270c9dfd0466572.jpg", desc: "Sarcófago rico demais para ser verdade, esqueletos de guarda nas paredes.", trap: "Abrir o sarcófago acorda os esqueletos.", loot: "Tesouro falso e uma pista da sala verdadeira." },
-  { name: "Templo falso", theme: "templo", img: "https://i.pinimg.com/originals/cb/b2/49/cbb2495e53b5e1738e211eb145257f8a.jpg", desc: "Altar com oferendas e uma passagem secreta atrás da estátua maior.", trap: "Pisar no degrau errado fecha a entrada por um tempo.", loot: "Passagem secreta que pula uma sala." },
-  { name: "Poço de água preta", theme: "poco", img: "https://i.pinimg.com/originals/14/bf/13/14bf132891dae38dd1808e80a4c47e81.jpg", desc: "Água escura até o joelho, mãos de múmia tentando puxar quem atravessa.", trap: "Atravessar correndo chama todas as mãos de uma vez.", loot: "Algo brilhando no fundo do poço." },
-  { name: "Corredor das cobras de argila", theme: "cobras", img: "https://www.worldanvil.com/uploads/maps/6b44666767e25d345291ac469d4df520.jpg", desc: "Cobras de argila nas paredes que cospem agulhas envenenadas.", trap: "Agulha = 1 porrada se ninguém cobrir o rosto.", loot: "Veneno engarrafado nas cobras quebradas." },
-  { name: "Sala do eco", theme: "eco", img: "https://i.pinimg.com/originals/0f/98/f6/0f98f688236d2d3cbde0834fe19cc486.jpg", desc: "Qualquer barulho volta dez vezes maior e acorda o que dorme no fundo.", trap: "Falar alto aqui atrai o guardião mais cedo.", loot: "Um sino antigo que silencia a sala." },
-  { name: "Arquivo dos sacerdotes", theme: "arquivo", img: "https://storage.ghost.io/c/77/85/7785af74-5911-409f-8658-d5a52cd53042/content/images/2026/02/Crown-Archive-----Restricted-Stacks-grid.jpg", desc: "Prateleiras de tabuletas com a história do Rei Serpente.", trap: "Ler a tabuleta errada em voz alta invoca um servo.", loot: "O nome verdadeiro do guardião." },
+  { name: "Sala das estátuas de gás", theme: "estatuas", desc: "Quatro caixões com estátuas de homem-cobra ocas, amuletos de ouro e gás venenoso dentro.", trap: "Quebrar na mão = gás na cara e 1 porrada.", loot: "Amuletos de ouro e um anel de prata (unha bifurcada)." },
+  { name: "Porta de pedra", theme: "porta", desc: "Porta pesada com martelo de pedra pendurado por cordas podres.", trap: "Forçar a porta derruba o martelo em quem estiver na frente.", loot: "Passagem para o fundo da tumba." },
+  { name: "Tumba falsa", theme: "tumba-falsa", desc: "Sarcófago rico demais para ser verdade, esqueletos de guarda nas paredes.", trap: "Abrir o sarcófago acorda os esqueletos.", loot: "Tesouro falso e uma pista da sala verdadeira." },
+  { name: "Templo falso", theme: "templo", desc: "Altar com oferendas e uma passagem secreta atrás da estátua maior.", trap: "Pisar no degrau errado fecha a entrada por um tempo.", loot: "Passagem secreta que pula uma sala." },
+  { name: "Poço de água preta", theme: "poco", desc: "Água escura até o joelho, mãos de múmia tentando puxar quem atravessa.", trap: "Atravessar correndo chama todas as mãos de uma vez.", loot: "Algo brilhando no fundo do poço." },
+  { name: "Corredor das cobras de argila", theme: "cobras", desc: "Cobras de argila nas paredes que cospem agulhas envenenadas.", trap: "Agulha = 1 porrada se ninguém cobrir o rosto.", loot: "Veneno engarrafado nas cobras quebradas." },
+  { name: "Sala do eco", theme: "eco", desc: "Qualquer barulho volta dez vezes maior e acorda o que dorme no fundo.", trap: "Falar alto aqui atrai o guardião mais cedo.", loot: "Um sino antigo que silencia a sala." },
+  { name: "Arquivo dos sacerdotes", theme: "arquivo", desc: "Prateleiras de tabuletas com a história do Rei Serpente.", trap: "Ler a tabuleta errada em voz alta invoca um servo.", loot: "O nome verdadeiro do guardião." },
 ];
 
 function drawRoomCard() {
@@ -214,7 +214,7 @@ function drawEnvironment() {
     agencia: "https://www.dungeonfog.com/hub/api/v1/image/map/c0096f56217ac32c2e07665fef2d2b03/mpqmp5qg",
     tumba: "https://i.pinimg.com/originals/91/c3/71/91c371e638f9d456601a03761830a811.jpg",
   };
-  const bgSource = scene.background || (scene.room && scene.room.img) || (scene.env === "agencia" ? DEFAULT_BG.agencia : DEFAULT_BG.tumba);
+  const bgSource = scene.background || (scene.env === "agencia" ? DEFAULT_BG.agencia : "");
   if (bgSource) {
     const img = tokenImage({ image: bgSource });
     if (img) {
@@ -264,7 +264,9 @@ function drawEnvironment() {
     ctx.fillStyle = "#9aa5b8";
     ctx.fillText("área aberta", tl.x + w * 0.5, tl.y + h * 0.69);
   } else {
-    // tumba: pedra escura, paredes grossas, tochas
+    drawTomb(scene, tl, w, h);
+    return;
+    // (desenho antigo da tumba, substituído pelo renderizador unificado)
     ctx.fillStyle = "#23201c";
     ctx.fillRect(tl.x, tl.y, w, h);
     ctx.strokeStyle = "#4a4238";
@@ -288,6 +290,149 @@ function drawEnvironment() {
       ctx.fillText("👑", tl.x + w / 2, tl.y + h * 0.5);
     }
   }
+}
+
+
+/* Tumba desenhada no canvas, sempre no mesmo estilo: pedra cinza,
+   parede grossa, tocha nos cantos e porta alinhada em cima e embaixo,
+   para entrada, salas sorteadas e sala final conversarem entre si. */
+function drawTomb(scene, tl, w, h) {
+  const u = w / 16; // unidade da grade do mapa
+  ctx.fillStyle = "#191713";
+  ctx.fillRect(tl.x, tl.y, w, h);
+  // piso de pedra
+  ctx.fillStyle = "#3a372f";
+  ctx.fillRect(tl.x + u, tl.y + u, w - 2 * u, h - 2 * u);
+  ctx.strokeStyle = "rgba(0,0,0,0.35)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 16; i++) {
+    ctx.beginPath();
+    ctx.moveTo(tl.x + i * u, tl.y + u);
+    ctx.lineTo(tl.x + i * u, tl.y + h - u);
+    ctx.stroke();
+  }
+  for (let i = 1; i < 12; i++) {
+    ctx.beginPath();
+    ctx.moveTo(tl.x + u, tl.y + i * (h / 12));
+    ctx.lineTo(tl.x + w - u, tl.y + i * (h / 12));
+    ctx.stroke();
+  }
+  // paredes com abertura de porta em cima e embaixo, sempre no centro
+  ctx.fillStyle = "#57503f";
+  const door = u * 2;
+  ctx.fillRect(tl.x, tl.y, w / 2 - door / 2, u);
+  ctx.fillRect(tl.x + w / 2 + door / 2, tl.y, w / 2 - door / 2, u);
+  ctx.fillRect(tl.x, tl.y + h - u, w / 2 - door / 2, u);
+  ctx.fillRect(tl.x + w / 2 + door / 2, tl.y + h - u, w / 2 - door / 2, u);
+  ctx.fillRect(tl.x, tl.y, u, h);
+  ctx.fillRect(tl.x + w - u, tl.y, u, h);
+  // tochas
+  for (const [fx, fy] of [[1.6, 1.6], [14.4, 1.6], [1.6, 10.4], [14.4, 10.4]]) {
+    const x = tl.x + fx * u;
+    const y = tl.y + fy * (h / 12);
+    const glow = ctx.createRadialGradient(x, y, 2, x, y, u * 2.2);
+    glow.addColorStop(0, "rgba(255,170,60,0.35)");
+    glow.addColorStop(1, "rgba(255,170,60,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(x - u * 2.2, y - u * 2.2, u * 4.4, u * 4.4);
+    ctx.fillStyle = "#ffb84f";
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const cx = tl.x + w / 2;
+  const cy = tl.y + h / 2;
+  const stone = "#6b6350";
+  const dark = "#2c2921";
+  ctx.textAlign = "center";
+
+  const sarcophagus = (x, y, rw, rh) => {
+    ctx.fillStyle = stone;
+    ctx.fillRect(x - rw / 2, y - rh / 2, rw, rh);
+    ctx.strokeStyle = dark; ctx.lineWidth = 2;
+    ctx.strokeRect(x - rw / 2, y - rh / 2, rw, rh);
+    ctx.strokeRect(x - rw / 4, y - rh / 4, rw / 2, rh / 2);
+  };
+
+  if (scene.env === "tumba-entrada") {
+    // escada descendo no centro
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = i % 2 ? "#4a4536" : "#57503f";
+      ctx.fillRect(cx - u * 1.5, tl.y + u + i * (h / 24), u * 3, h / 24);
+    }
+    sarcophagus(tl.x + w * 0.22, cy, u * 1.6, u * 3);
+    sarcophagus(tl.x + w * 0.78, cy, u * 1.6, u * 3);
+  } else if (scene.env === "tumba-final") {
+    // tapete vermelho até o pedestal da coroa
+    ctx.fillStyle = "#7a2430";
+    ctx.fillRect(cx - u, tl.y + h - u, u * 2, -(h / 2 - u));
+    ctx.fillStyle = stone;
+    ctx.beginPath(); ctx.arc(cx, cy - h * 0.08, u * 1.3, 0, Math.PI * 2); ctx.fill();
+    ctx.font = `${u * 1.5}px system-ui, sans-serif`;
+    ctx.fillText("👑", cx, cy - h * 0.08 + u * 0.55);
+    sarcophagus(tl.x + w * 0.2, tl.y + h * 0.28, u * 1.6, u * 3);
+    sarcophagus(tl.x + w * 0.8, tl.y + h * 0.28, u * 1.6, u * 3);
+  } else {
+    const theme = scene.room ? scene.room.theme : "";
+    if (theme === "estatuas") {
+      for (const fx of [0.2, 0.4, 0.6, 0.8]) sarcophagus(tl.x + w * fx, cy, u * 1.5, u * 2.8);
+    } else if (theme === "porta") {
+      ctx.fillStyle = dark;
+      ctx.fillRect(cx - u * 2.5, cy - u * 0.4, u * 5, u * 0.8);
+      ctx.fillStyle = stone;
+      ctx.beginPath(); ctx.arc(cx, cy - h * 0.22, u * 0.9, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#8a7f63"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, tl.y + u); ctx.lineTo(cx, cy - h * 0.22); ctx.stroke();
+    } else if (theme === "tumba-falsa") {
+      sarcophagus(cx, cy, u * 2.4, u * 4);
+      ctx.font = `${u}px system-ui, sans-serif`;
+      ctx.fillText("💀", tl.x + w * 0.18, cy);
+      ctx.fillText("💀", tl.x + w * 0.82, cy);
+    } else if (theme === "templo") {
+      ctx.fillStyle = stone;
+      ctx.fillRect(cx - u * 2, tl.y + h * 0.18, u * 4, u * 1.4);
+      ctx.font = `${u * 1.2}px system-ui, sans-serif`;
+      ctx.fillText("🗿", cx, tl.y + h * 0.18 + u * 0.4);
+      ctx.fillStyle = "#7a2430";
+      ctx.fillRect(cx - u * 0.8, tl.y + h * 0.18 + u * 1.4, u * 1.6, h * 0.45);
+    } else if (theme === "poco") {
+      ctx.fillStyle = "#10151c";
+      ctx.beginPath(); ctx.ellipse(cx, cy, w * 0.34, h * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#2e4a5f"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.font = `${u}px system-ui, sans-serif`;
+      ctx.fillText("✋", cx - w * 0.15, cy);
+      ctx.fillText("✋", cx + w * 0.16, cy + h * 0.1);
+    } else if (theme === "cobras") {
+      ctx.font = `${u * 1.1}px system-ui, sans-serif`;
+      for (const [fx, fy] of [[0.15, 0.25], [0.85, 0.25], [0.15, 0.75], [0.85, 0.75], [0.5, 0.5]]) {
+        ctx.fillText("🐍", tl.x + w * fx, tl.y + h * fy);
+      }
+    } else if (theme === "eco") {
+      ctx.font = `${u * 2}px system-ui, sans-serif`;
+      ctx.fillText("🔔", cx, cy + u * 0.7);
+      ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 2;
+      for (const r of [1.6, 2.6, 3.6]) {
+        ctx.beginPath(); ctx.arc(cx, cy, u * r, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else if (theme === "arquivo") {
+      ctx.fillStyle = "#5a4632";
+      for (const fx of [0.14, 0.86]) {
+        for (let i = 0; i < 4; i++) ctx.fillRect(tl.x + w * fx - u * 0.7, tl.y + h * (0.16 + i * 0.19), u * 1.4, h * 0.13);
+      }
+      ctx.font = `${u}px system-ui, sans-serif`;
+      ctx.fillText("📜", cx, cy);
+    }
+  }
+
+  // nome da sala
+  const label = scene.env === "tumba-entrada" ? "Entrada da tumba"
+    : scene.env === "tumba-final" ? "Sala final — o item da agência"
+    : (scene.room ? scene.room.name : "Sala da tumba");
+  ctx.font = "700 15px system-ui, sans-serif";
+  const tw = ctx.measureText(label).width + 24;
+  ctx.fillStyle = "rgba(0,0,0,0.55)";
+  ctx.fillRect(cx - tw / 2, tl.y + 10, tw, 30);
+  ctx.fillStyle = "#fff";
+  ctx.fillText(label, cx, tl.y + 31);
 }
 
 function draw() {
